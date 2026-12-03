@@ -4,7 +4,7 @@ This repository is a deterministic-first harness for migrating codebases and inf
 
 ## Core Operating Rules
 
-1. **Deterministic Sensors First:** Never inventory cryptography by reading files blindly when a deterministic sensor exists. Always run `sensors/scan.py` and `sensors/tls_probe.py` first and cite their exact output.
+1. **Deterministic Sensors First:** Never inventory cryptography by reading files blindly when a deterministic sensor exists. Always run `go run ./cmd/pqc scan` and `go run ./cmd/pqc probe` (or `pqc scan` / `pqc probe` when installed via `go install`) first and cite their exact output.
 2. **Never Roll Your Own Crypto:** Never write custom ML-KEM, ML-DSA, SLH-DSA, RSA, ECC, or AES math. Use vetted standard libraries (OpenSSL 3.5+, Go `crypto/mlkem`, `liboqs`, cloud KMS).
 3. **Fail-Closed Crypto Guardrail:** Follow `rules/crypto-agility-guard.md`. Do not introduce hardcoded RSA, ECC/ECDH-only, DH, DSA, SHA-1, MD5, AES-128, or TLS < 1.3 in new or modified code.
 4. **Honest Scope Boundary:** Separate software/config work (inventory, CBOM, hybrid TLS 1.3, crypto-agility refactors) from hardware/procurement work (HSM firmware, bootloader roots of trust, vendor SLAs). Never claim an HSM or firmware migration is complete from code edits alone.
@@ -12,16 +12,17 @@ This repository is a deterministic-first harness for migrating codebases and inf
 ## Quick Commands
 
 ```bash
-# Scan target repo and emit CycloneDX 1.6 CBOM
-python3 sensors/scan.py <target> --format cbom --out cbom.json
+# Scan target repo and emit CycloneDX 1.6 CBOM (or `pqc scan` when installed via `go install`)
+go run ./cmd/pqc scan <target> --format cbom --out cbom.json
 
 # Run CI-style gate
-python3 sensors/scan.py <target> --fail-on high
+go run ./cmd/pqc scan <target> --fail-on high
 
-# Probe live TLS 1.3 hybrid group (X25519MLKEM768)
-python3 sensors/tls_probe.py <host>
+# Probe live TLS 1.3 hybrid group (X25519MLKEM768) & leaf cert via Go native crypto/tls (zero OpenSSL dependency)
+go run ./cmd/pqc probe <host>
 
-# Validate skills and run repository tests
+# Validate skills frontmatter and run repository checks
+go run ./cmd/pqc validate
 make check
 ```
 

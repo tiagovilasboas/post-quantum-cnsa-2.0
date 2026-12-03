@@ -13,16 +13,16 @@
   },
   "vQuickstart": {
     "svgTitle": "One command, CycloneDX CBOM and exit 1 gate",
-    "desc": "Engraved stone tablet showing python3 sensors/scan.py examples/before --fail-on high, three real findings lines, and the terracotta EXIT 1 verdict.",
-    "command": "python3 sensors/scan.py examples/before --fail-on high",
+    "desc": "Engraved stone tablet showing go run ./cmd/pqc scan examples/before --fail-on high, three real findings lines, and the terracotta EXIT 1 verdict.",
+    "command": "go run ./cmd/pqc scan examples/before --fail-on high",
     "output": [
-      "12 findings: critical=2, high=9, medium=1",
+      "13 findings: critical=3, high=9, medium=1",
       "nginx-legacy.conf:8   PQC-TLS-001   TLSv1.2",
       "token_signer.py:6     PQC-RSA-001   RS256"
     ],
     "verdictWord": "EXIT 1",
     "verdict": "blocked by PQC gate",
-    "noteCommand": "Python 3 stdlib only, zero setup.",
+    "noteCommand": "Go 1.25+ stdlib only, zero deps.",
     "noteVerdict": "Fails CI when RSA, ECC, or TLS < 1.3 appears.",
     "legend": "Sixty-second verification before any refactor begins."
   },

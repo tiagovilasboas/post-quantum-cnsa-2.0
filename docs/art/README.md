@@ -23,9 +23,9 @@ Each vignette has a transparent background, a desktop cut, a phone cut (`-phone`
 
 | Section | Files | Desktop | Phone Cut | Source of Truth |
 |---|---|---|---|---|
-| Deterministic PQC sensor | `v-deterministic-{light,dark}.svg` | 1280 x 400 | 720 px | [`sensors/scan.py`](../../sensors/scan.py) |
+| Deterministic PQC sensor | `v-deterministic-{light,dark}.svg` | 1280 x 400 | 720 px | [`cmd/pqc/main.go`](../../cmd/pqc/main.go) |
 | Quickstart | `v-quickstart-{light,dark}.svg` | 1280 x 400 | 720 px | Real output on `examples/before` |
-| What the sensor catches | `v-catches-{light,dark}.svg` | 1280 x 400 | 720 px | [`sensors/rules.py`](../../sensors/rules.py) |
+| What the sensor catches | `v-catches-{light,dark}.svg` | 1280 x 400 | 720 px | [`internal/rules/rules.go`](../../internal/rules/rules.go) |
 | Install everywhere | `v-install-{light,dark}.svg` | 1280 x 424 | 720 px | [`skills/`](../../skills/) & [`AGENTS.md`](../../AGENTS.md) |
 | Guardrails | `v-guardrails-{light,dark}.svg` | 1280 x 446 | 720 px | [`rules/crypto-agility-guard.md`](../../rules/crypto-agility-guard.md) |
 

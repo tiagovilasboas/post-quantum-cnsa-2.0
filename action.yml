@@ -1,0 +1,123 @@
+name: post-quantum-cnsa-2.0
+description: Deterministic Post-Quantum Cryptography (CNSA 2.0 / NIST FIPS 203-205) scanner with CycloneDX 1.6 CBOM and SARIF 2.1.0 outputs.
+author: Tiago Vilas Boas
+branding:
+  icon: shield
+  color: gray-dark
+
+inputs:
+  target:
+    description: File or directory to scan (default repository root).
+    default: "."
+  format:
+    description: Primary report format (sarif, cbom, json, or text).
+    default: sarif
+  fail-on:
+    description: Fail the action if findings meet or exceed this severity (none, low, medium, high, critical).
+    default: high
+  upload-sarif:
+    description: Upload SARIF report to GitHub Code Scanning (requires security-events write).
+    default: "true"
+  emit-cbom:
+    description: Also generate cbom.json (CycloneDX 1.6) alongside the primary report.
+    default: "true"
+  comment-summary:
+    description: Write scan summary to GITHUB_STEP_SUMMARY.
+    default: "true"
+
+outputs:
+  blocked:
+    description: "true when findings meet or exceed fail-on threshold."
+    value: ${{ steps.scan.outputs.blocked }}
+  sarif-file:
+    description: Path of the generated SARIF report (if format is sarif).
+    value: ${{ steps.scan.outputs.sarif-file }}
+  cbom-file:
+    description: Path of the generated CycloneDX 1.6 CBOM (if emit-cbom is true).
+    value: ${{ steps.scan.outputs.cbom-file }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Go
+      uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      with:
+        go-version-file: ${{ format('{0}/go.mod', github.action_path) }}
+        cache: false
+
+    - name: Run PQC / CNSA 2.0 Scan
+      id: scan
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        TARGET_PATH: ${{ inputs.target }}
+        FORMAT: ${{ inputs.format }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        EMIT_CBOM: ${{ inputs.emit-cbom }}
+        COMMENT_SUMMARY: ${{ inputs.comment-summary }}
+      run: |
+        set -euo pipefail
+        BIN="/tmp/pqc-sensor"
+        (cd "$ACTION_PATH" && go build -o "$BIN" ./cmd/pqc)
+
+        CBOM_PATH=""
+        if [ "$EMIT_CBOM" = "true" ]; then
+          CBOM_PATH="cbom.json"
+          "$BIN" scan "$TARGET_PATH" --format cbom --out "$CBOM_PATH"
+        fi
+        echo "cbom-file=$CBOM_PATH" >> "$GITHUB_OUTPUT"
+
+        SARIF_PATH=""
+        OUT_FILE=""
+        if [ "$FORMAT" = "sarif" ]; then
+          SARIF_PATH="pqc-results.sarif"
+          OUT_FILE="$SARIF_PATH"
+        elif [ "$FORMAT" = "cbom" ]; then
+          OUT_FILE="pqc-cbom.json"
+        elif [ "$FORMAT" = "json" ]; then
+          OUT_FILE="pqc-results.json"
+        fi
+        echo "sarif-file=$SARIF_PATH" >> "$GITHUB_OUTPUT"
+
+        set +e
+        if [ -n "$OUT_FILE" ]; then
+          "$BIN" scan "$TARGET_PATH" --format "$FORMAT" --out "$OUT_FILE" --fail-on "$FAIL_ON"
+          CODE=$?
+        else
+          "$BIN" scan "$TARGET_PATH" --format text --fail-on "$FAIL_ON"
+          CODE=$?
+        fi
+        set -e
+
+        if [ "$COMMENT_SUMMARY" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          {
+            echo "## PQC / CNSA 2.0 Scan Summary"
+            echo ""
+            echo '```text'
+            "$BIN" scan "$TARGET_PATH" --format text || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        if [ "$CODE" -eq 1 ]; then
+          echo "blocked=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "blocked=false" >> "$GITHUB_OUTPUT"
+        fi
+        if [ "$CODE" -eq 2 ]; then
+          exit 2
+        fi
+
+    - name: Upload SARIF to GitHub Code Scanning
+      if: ${{ inputs.upload-sarif == 'true' && steps.scan.outputs.sarif-file != '' }}
+      uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif-file }}
+        category: post-quantum-cnsa-2.0
+
+    - name: Enforce PQC Gate
+      if: ${{ steps.scan.outputs.blocked == 'true' && inputs.fail-on != 'none' }}
+      shell: bash
+      run: |
+        echo "::error::PQC / CNSA 2.0 gate blocked due to findings at or above '${{ inputs.fail-on }}'."
+        exit 1

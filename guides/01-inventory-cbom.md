@@ -4,11 +4,11 @@ You cannot migrate cryptography you have not located. Following the December 2, 
 
 ## Step 1: Run the Deterministic Scanner
 
-Run the included zero-dependency scanner to generate a CycloneDX 1.6 CBOM and SARIF report:
+Run the included zero-dependency Go CLI scanner to generate a CycloneDX 1.6 CBOM and SARIF report (or use `pqc scan` directly when installed via `go install`):
 
 ```bash
-python3 sensors/scan.py /path/to/your/repo --format cbom --out cbom.json
-python3 sensors/scan.py /path/to/your/repo --format sarif --out results.sarif
+go run ./cmd/pqc scan /path/to/your/repo --format cbom --out cbom.json
+go run ./cmd/pqc scan /path/to/your/repo --format sarif --out results.sarif
 ```
 
 For deeper multi-language AST coverage in large polyglot repos, pair this with ecosystem scanners such as Linux Foundation PQCA `cbomkit` (`cbomkit-theia`), `Semgrep`, or `testssl.sh`.
@@ -18,10 +18,10 @@ For deeper multi-language AST coverage in large polyglot repos, pair this with e
 Code scans miss reverse proxies, CDNs, and load balancers. Probe your public and internal TLS endpoints:
 
 ```bash
-python3 sensors/tls_probe.py api.example.com --json
+go run ./cmd/pqc probe api.example.com --json
 ```
 
-Confirm whether `TLSv1.3` and a hybrid group (`X25519MLKEM768` or `SecP384r1MLKEM1024`) are negotiated today.
+Using Go's native `crypto/tls` + `X25519MLKEM768` with zero OpenSSL dependency, this confirms whether `TLSv1.3` and a hybrid group (`X25519MLKEM768` or `SecP384r1MLKEM1024`) are negotiated today and inspects leaf certificate signature and key algorithms.
 
 ## Step 3: Capture Non-Code Crypto Assets
 
@@ -42,5 +42,5 @@ Below is the CycloneDX 1.6 CBOM (or scan summary) from our repository and our li
 2. Flag any false positives or test-only fixtures separately from production paths.
 3. Identify what cannot be verified from source code alone (HSMs, SaaS vendors, hardware roots of trust) and list the exact owners/questions to verify each one.
 
-[PASTE cbom.json OR scan.py OUTPUT HERE]
+[PASTE cbom.json OR pqc scan OUTPUT HERE]
 ```

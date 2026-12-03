@@ -9,36 +9,18 @@ permissions:
   security-events: write
 
 jobs:
-  pqc-scan:
+  pqc-gate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout target repository
-        uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Checkout PQC CNSA 2.0 sensors
-        uses: actions/checkout@v4
+      # Replace <commit-sha> with the pinned commit SHA of tiagovilasboas/post-quantum-cnsa-2.0
+      - name: Run PQC / CNSA 2.0 Gate
+        uses: tiagovilasboas/post-quantum-cnsa-2.0@<commit-sha>
         with:
-          repository: tiagovilasboas/post-quantum-cnsa-2.0
-          path: .pqc-harness
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Generate CycloneDX 1.6 CBOM and SARIF
-        id: scan
-        continue-on-error: true
-        run: |
-          python3 .pqc-harness/sensors/scan.py . --format cbom --out cbom.json
-          python3 .pqc-harness/sensors/scan.py . --format sarif --out results.sarif --fail-on high
-
-      - name: Upload SARIF to GitHub Code Scanning
-        if: always() && hashFiles('results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v3
-        with:
-          sarif_file: results.sarif
-
-      - name: Enforce PQC Gate
-        if: steps.scan.outcome == 'failure'
-        run: exit 1
+          target: "."
+          format: sarif
+          fail-on: high
+          upload-sarif: "true"
+          emit-cbom: "true"

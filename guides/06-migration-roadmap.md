@@ -4,9 +4,9 @@ Treat post-quantum transition as an iterative engineering program in three waves
 
 ## Wave 1: Visibility, CI Gate, and Edge Hybrid TLS (Weeks 1 to 4)
 
-- Generate baseline CycloneDX 1.6 CBOM (`python3 sensors/scan.py . --format cbom --out cbom.json`).
-- Enable the PR gate ([.github/workflows/pqc-gate-example.yml](../.github/workflows/pqc-gate-example.yml)) so developers and AI coding agents stop introducing new hardcoded RSA/ECC/TLS 1.2 debt.
-- Enable TLS 1.3 + `X25519MLKEM768` on public ingress, CDNs, and API gateways; verify with `sensors/tls_probe.py`.
+- Generate baseline CycloneDX 1.6 CBOM (`go run ./cmd/pqc scan . --format cbom --out cbom.json`, or `pqc scan` when installed via `go install`).
+- Enable the PR gate in your workflow with `uses: tiagovilasboas/post-quantum-cnsa-2.0@<commit-sha>` (`action.yml`; see [.github/workflows/pqc-gate-example.yml](../.github/workflows/pqc-gate-example.yml)) so developers and AI coding agents stop introducing new hardcoded RSA/ECC/TLS 1.2 debt.
+- Enable TLS 1.3 + `X25519MLKEM768` on public ingress, CDNs, and API gateways; verify with `go run ./cmd/pqc probe` (Go native `crypto/tls` + `X25519MLKEM768`, zero OpenSSL dependency, plus leaf cert algorithm inspection).
 
 ## Wave 2: Crypto-Agility and Long-Retention Data (Months 2 to 6)
 

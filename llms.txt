@@ -1,0 +1,52 @@
+# post-quantum-cnsa-2.0
+
+> Zero-dependency Go 1.25+ CLI (`pqc`), Agent Skills, guardrails, and playbooks for migrating codebases and TLS edges from quantum-vulnerable classical cryptography (RSA, ECC, DH, TLS < 1.3, SHA-1, MD5, AES-128) to NSA CNSA 2.0 and NIST Post-Quantum Cryptography (FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA).
+
+## Core Entrypoints
+
+- [README.md](README.md): Project overview, 60-second quickstart, CNSA 2.0 target table, and primary sources.
+- [README.pt-BR.md](README.pt-BR.md): Portuguese (Brazil) documentation.
+- [AGENTS.md](AGENTS.md): Deterministic-first operating rules and quick commands for AI coding agents.
+- [rules/crypto-agility-guard.md](rules/crypto-agility-guard.md): Always-on guardrail blocking hardcoded RSA/ECC/DH/SHA-1/MD5/AES-128/TLS < 1.3 and custom crypto math.
+
+## CLI Commands (Go 1.25+ stdlib, zero dependencies)
+
+Run with `go run ./cmd/pqc ...` from the repository root or `pqc ...` directly when installed via `go install`:
+
+- `pqc scan <target> [--format text|json|cbom|sarif] [--out <file>] [--fail-on critical|high|medium|low]`: Static scanner detecting RSA, ECC/ECDSA/ECDH/X25519-only, DH/DSA, TLS < 1.3, SHA-1/MD5, AES-128, and PEM private keys; emits CycloneDX 1.6 CBOM or SARIF 2.1.0.
+- `pqc probe <host> [--json]`: Live TLS 1.3 handshake prober using Go's native `crypto/tls` + `X25519MLKEM768` (zero OpenSSL dependency) that also inspects leaf certificate signature and key algorithms.
+- `pqc validate`: Validates `skills/*/SKILL.md` YAML frontmatter, required repository docs, and repository limits.
+
+## Agent Skills
+
+- [pqc-inventory](skills/pqc-inventory/SKILL.md): Run `pqc scan` and `pqc probe`, output CycloneDX 1.6 CBOM, and rank Harvest Now, Decrypt Later (HNDL) waves.
+- [pqc-edge-tls](skills/pqc-edge-tls/SKILL.md): Upgrade Nginx, Go, Envoy, or edge proxies to TLS 1.3 + `X25519MLKEM768` (`SecP384r1MLKEM1024`) and verify live.
+- [pqc-crypto-agility](skills/pqc-crypto-agility/SKILL.md): Refactor hardcoded primitives behind versioned `AlgorithmRegistry` / KMS envelopes.
+- [pqc-vendor-hardware](skills/pqc-vendor-hardware/SKILL.md): Classify HSM, firmware, and SaaS constraints into updatable vs. legacy isolation vs. vendor RFP workstreams.
+- [pqc-migration-roadmap](skills/pqc-migration-roadmap/SKILL.md): Build a 3-wave CNSA 2.0 rollout plan and install the GitHub Actions PR gate (`action.yml`).
+
+## Playbook Guides
+
+- [01: Cryptographic Inventory and CBOM (CycloneDX 1.6)](guides/01-inventory-cbom.md): Static discovery with `pqc scan`, live endpoint probing with `pqc probe`, and non-code asset inventory.
+- [02: Harvest Now, Decrypt Later (HNDL) Risk Triage](guides/02-hndl-risk-triage.md): Score systems by confidentiality lifetime, exposure surface, and upgrade difficulty.
+- [03: Hybrid TLS 1.3 at the Edge (X25519MLKEM768)](guides/03-hybrid-tls-edge.md): Edge rollout checklist, MTU/middlebox testing, and live `pqc probe` verification.
+- [04: Crypto-Agility in Application Code](guides/04-crypto-agility-code.md): Versioned ciphertext/signature envelopes, vetted libraries, and immediate symmetric/hash upgrades.
+- [05: Firmware, Hardware Roots of Trust, and Vendors](guides/05-firmware-hardware-vendors.md): Separating software agility from HSM/bootloader limits and procurement SLAs.
+- [06: 3-Wave Migration Roadmap & CI Regression Gate](guides/06-migration-roadmap.md): Phased execution across Waves 1-3 using `uses: tiagovilasboas/post-quantum-cnsa-2.0@<commit-sha>` (`action.yml`).
+
+## Templates
+
+- [HNDL Risk Matrix](templates/hndl-risk-matrix.md): Scoring table (`L * E`) mapping assets to Wave 1, Wave 2, or Wave 3.
+- [Crypto-Agility ADR](templates/adr-crypto-agility.md): Architecture Decision Record template for adopting `AlgorithmRegistry` and CI gates.
+- [Vendor CNSA 2.0 RFP](templates/vendor-cnsa-2.0-rfp.md): Mandatory procurement questionnaire covering FIPS 203/204/205, SP 800-208, hybrid TLS, and CycloneDX 1.6 CBOMs.
+
+## Examples & CI
+
+- [examples/](examples/): Before/after lab comparing vulnerable configs and code ([examples/before/](examples/before/)) against CNSA 2.0 crypto-agile patterns ([examples/after/](examples/after/)).
+- [action.yml](action.yml) & [.github/workflows/pqc-gate-example.yml](.github/workflows/pqc-gate-example.yml): Reusable GitHub Action and PR workflow gate (`uses: tiagovilasboas/post-quantum-cnsa-2.0@<commit-sha>`).
+
+## Primary Sources
+
+- [NSA Press Release (Dec 2, 2026): Immediate Transition to Post-Quantum Cryptography](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)
+- [NIST Post-Quantum Cryptography Standards (FIPS 203, 204, 205)](https://csrc.nist.gov/projects/post-quantum-cryptography)
+- [CycloneDX 1.6 Specification (CBOM)](https://cyclonedx.org/specification/overview/)

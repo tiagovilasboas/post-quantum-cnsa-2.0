@@ -1,11 +1,12 @@
-__pycache__/
-*.py[cod]
-*$py.class
-.pytest_cache/
+bin/
 dist/
 build/
-*.egg-info/
 .DS_Store
 cbom.json
 results.sarif
+pqc-results.sarif
+pqc-cbom.json
+pqc-results.json
 .env
+__pycache__/
+*.py[cod]

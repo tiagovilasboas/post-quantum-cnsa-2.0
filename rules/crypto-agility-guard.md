@@ -17,4 +17,4 @@ When generating, reviewing, or refactoring code or infrastructure configs:
    - Signatures target: `ML-DSA-87` (FIPS 204); `LMS`/`XMSS` (SP 800-208) or `SLH-DSA` (FIPS 205) for firmware
 3. **Require versioned agility:** New crypto wrappers must carry explicit `version`, `alg_id`, and `key_id` metadata behind a registry or KMS boundary.
 4. **Never implement cryptographic primitives manually:** Only call vetted standard libraries or audited KMS/HSM APIs.
-5. **Verify before claiming done:** Run `python3 sensors/scan.py <modified-path> --fail-on high` before reporting completion.
+5. **Verify before claiming done:** Run `go run ./cmd/pqc scan <modified-path> --fail-on high` (or `pqc scan <modified-path> --fail-on high` when installed via `go install`) before reporting completion.

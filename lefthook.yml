@@ -1,7 +1,10 @@
 pre-commit:
   commands:
-    validate-skills:
-      run: python3 sensors/validate_skills.py
+    gofmt:
+      glob: "*.go"
+      run: test -z "$(gofmt -l {staged_files})"
+    validate-repo:
+      run: go run ./cmd/pqc validate .
 
 pre-push:
   commands:

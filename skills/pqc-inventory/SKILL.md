@@ -10,16 +10,17 @@ description: >
 
 ## Workflow
 
-1. **Run deterministic static discovery:**
+1. **Run deterministic static discovery** (or use `pqc scan` when installed via `go install`):
    ```bash
-   python3 sensors/scan.py <target> --format cbom --out cbom.json
-   python3 sensors/scan.py <target> --format text
+   go run ./cmd/pqc scan <target> --format cbom --out cbom.json
+   go run ./cmd/pqc scan <target> --format text
    ```
    For large polyglot repositories, also check if `cbomkit-theia` or `semgrep` is available locally to enrich AST coverage.
 2. **Probe live endpoints (if hostnames are in scope):**
    ```bash
-   python3 sensors/tls_probe.py <host> --json
+   go run ./cmd/pqc probe <host> --json
    ```
+   Uses Go's native `crypto/tls` + `X25519MLKEM768` with zero OpenSSL dependency and also inspects leaf certificate signature/key algorithms.
 3. **Triage Harvest Now, Decrypt Later (HNDL) risk:**
    Load `templates/hndl-risk-matrix.md` and score each discovered asset by Confidentiality Lifetime (`L`) x Exposure (`E`) x Upgrade Effort (`U`).
 4. **Flag un-scannable gaps explicitly:** List HSMs, firmware signing, backups, and SaaS vendors that require manual owner verification.

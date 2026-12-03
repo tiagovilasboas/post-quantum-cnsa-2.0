@@ -18,10 +18,10 @@ Enabling hybrid post-quantum key exchange at the network edge is the fastest way
 3. **Verify live handshake deterministically:**
 
 ```bash
-python3 sensors/tls_probe.py your-staging-domain.example.com
+go run ./cmd/pqc probe your-staging-domain.example.com
 ```
 
-Confirm `Status: PASS (hybrid PQC active)` and `Key Exchange Group: X25519MLKEM768`.
+Powered by Go's native `crypto/tls` + `X25519MLKEM768` (zero OpenSSL dependency), `pqc probe` confirms `Status: PASS (hybrid PQC active)`, `Key Exchange Group: X25519MLKEM768`, and leaf certificate signature/key algorithms (use `pqc probe` directly if installed via `go install`).
 
 ## AI-Assisted Prompt (Copy & Paste)
 
@@ -31,7 +31,7 @@ You are a Staff Platform Engineer upgrading our ingress/TLS edge to TLS 1.3 with
 Review the edge configuration below (Nginx / Envoy / HAProxy / Ingress / Go / Terraform):
 1. Identify TLS < 1.3 settings, static dhparam, weak AES-128 ciphers, or classical-only curves.
 2. Propose the minimal diff to enable TLS 1.3 + X25519MLKEM768 with classical fallback (X25519) during transition.
-3. Note minimum runtime versions required (OpenSSL 3.5+, Go 1.24+, Envoy, or CDN setting) and how to verify with `python3 sensors/tls_probe.py`.
+3. Note minimum runtime versions required (OpenSSL 3.5+, Go 1.24+, Envoy, or CDN setting) and how to verify with `go run ./cmd/pqc probe` (or `pqc probe`).
 
 [PASTE EDGE / INGRESS / SERVER CONFIG HERE]
 ```

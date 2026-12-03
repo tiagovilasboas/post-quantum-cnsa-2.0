@@ -16,9 +16,9 @@ description: >
 
 ## Workflow
 
-1. **Locate hardcoded primitives:**
+1. **Locate hardcoded primitives** (or use `pqc scan` when installed via `go install`):
    ```bash
-   python3 sensors/scan.py <app-path>
+   go run ./cmd/pqc scan <app-path>
    ```
 2. **Design the agility boundary:**
    - Introduce a central `AlgorithmRegistry` or KMS policy wrapper (see `examples/after/crypto_envelope.py`).
@@ -27,6 +27,6 @@ description: >
    - Document the architectural decision using `templates/adr-crypto-agility.md`.
 3. **Verify:**
    - Write or update unit tests proving dual-version verification and clean rotation.
-   - Run `python3 sensors/scan.py <app-path> --fail-on high` and project tests.
+   - Run `go run ./cmd/pqc scan <app-path> --fail-on high` and project tests.
 
 See `guides/04-crypto-agility-code.md` for details.
