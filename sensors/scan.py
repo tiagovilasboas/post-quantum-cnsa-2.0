@@ -15,12 +15,13 @@ if __package__ in (None, ""):
 from sensors.cbom import build_cbom, build_sarif
 from sensors.rules import Finding, build_rules, scan_file
 
-SKIP_DIRS = {".git", "node_modules", "vendor", ".venv", "venv", "__pycache__", "dist", "build"}
+SKIP_DIRS = {".git", "node_modules", "vendor", ".venv", "venv", "__pycache__", "dist", "build", "art"}
 DOC_EXTS = {".md", ".txt", ".rst"}
 SEVERITY_RANK: Dict[str, int] = {"none": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
 SELF_ROOT = Path(__file__).resolve().parent.parent
 SELF_FILES = {
     (SELF_ROOT / "sensors" / "rules.py").resolve(),
+    (SELF_ROOT / "sensors" / "cbom.py").resolve(),
     (SELF_ROOT / "sensors" / "tls_probe.py").resolve(),
     (SELF_ROOT / "tests" / "test_sensors.py").resolve(),
 }

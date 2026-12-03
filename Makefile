@@ -1,4 +1,4 @@
-.PHONY: test validate scan-examples check hooks
+.PHONY: test validate scan-examples check hooks art art-cover
 
 test:
 	python3 -m unittest discover -s tests -v
@@ -16,3 +16,9 @@ check: test validate scan-examples
 
 hooks:
 	lefthook install
+
+art:
+	npm --prefix docs/art/generator run build
+
+art-cover:
+	npm --prefix docs/art/generator run cover

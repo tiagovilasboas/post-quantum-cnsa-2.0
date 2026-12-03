@@ -1,0 +1,66 @@
+{
+  "lang": "pt-BR",
+  "vDeterministic": {
+    "svgTitle": "Mesmo codigo, mesmo CBOM e veredito",
+    "desc": "Gravura de uma prensa de selos. Duas folhas de codigo identicas entram na prensa do sensor PQC, uma de cada vez, e cada uma sai com o mesmo selo GATE em terracota. Zero deriva de LLM.",
+    "colInput": "Codigo",
+    "colReviewer": "Sensor PQC",
+    "colVerdict": "Veredito",
+    "runs": ["1a execucao", "2a execucao"],
+    "verdict": "GATE",
+    "same": "mesmo CBOM, zero deriva de LLM",
+    "legend": "Descoberta deterministica: sem LLM, sem rede, mesmo exit code sempre."
+  },
+  "vQuickstart": {
+    "svgTitle": "Um comando, CBOM CycloneDX e gate com exit 1",
+    "desc": "Tabua de pedra gravada mostrando python3 sensors/scan.py examples/before --fail-on high, tres linhas reais de achados e o veredito EXIT 1 em terracota.",
+    "command": "python3 sensors/scan.py examples/before --fail-on high",
+    "output": [
+      "12 findings: critical=2, high=9, medium=1",
+      "nginx-legacy.conf:8   PQC-TLS-001   TLSv1.2",
+      "token_signer.py:6     PQC-RSA-001   RS256"
+    ],
+    "verdictWord": "EXIT 1",
+    "verdict": "bloqueado pelo gate PQC",
+    "noteCommand": "Apenas stdlib do Python 3, zero setup.",
+    "noteVerdict": "Barra no CI se surgir RSA, ECC ou TLS < 1.3.",
+    "legend": "Verificacao em sessenta segundos antes de qualquer refatoracao."
+  },
+  "vCatches": {
+    "svgTitle": "O que o sensor PQC pega",
+    "desc": "Gravura de uma lupa sobre linhas de codigo e configuracao legadas, destacando ssl_protocols TLSv1.2 em terracota como CRITICAL, ao lado das seis classes CNSA 2.0.",
+    "block": "CRITICAL",
+    "diff": [
+      [" ", "server {"],
+      [" ", "  rsa.GenerateKey(rand, 2048)"],
+      [" ", "  elliptic.P256()"],
+      ["+", "  ssl_protocols TLSv1.2;"],
+      [" ", "  hashlib.sha1(payload)"]
+    ],
+    "tags": [
+      ["RSA", "Alvo: ML-KEM-1024 / ML-DSA-87"],
+      ["ECC / X25519", "Alvo: X25519MLKEM768 hibrido"],
+      ["TLS < 1.3", "Exigir TLS 1.3 + KEM hibrido"],
+      ["DH / DSA", "Remover dhparam estatico e DSA"],
+      ["SHA-1 / MD5", "Alvo: SHA-384 / SHA-512"],
+      ["AES-128", "Alvo: AES-256-GCM (CNSA 2.0)"]
+    ],
+    "legend": "Sete regras estaticas mapeadas para CNSA 2.0 e NIST FIPS 203/204/205."
+  },
+  "vInstall": {
+    "svgTitle": "Um pacote de skills, seis fluxos",
+    "desc": "Gravura de um selo com skills/ pressionando a mesma marca CNSA 2.0 em seis folhas: Claude Code, Codex, Cursor, Antigravity, AI Chat e GitHub CI.",
+    "seal": "skills/",
+    "harnesses": ["Claude Code", "Codex", "Cursor", "Antigravity", "AI Chat", "GitHub CI"],
+    "legend": "Padrao aberto AGENTS.md + SKILL.md para times AI-assisted e agentic."
+  },
+  "vGuardrails": {
+    "svgTitle": "Tres guardrails do harness PQC",
+    "desc": "Gravura de tres colunas classicas sustentando um frontao: Sensores Primeiro, Sem Cripto Propria e Escopo Honesto.",
+    "columns": [
+      ["Sensores primeiro", "CBOM e probe TLS real antes de editar codigo"],
+      ["Sem cripto propria", "Apenas stdlib, OpenSSL 3.5+ ou KMS"],
+      ["Escopo honesto", "Crypto-agility vs. HSM e RFP de firmware"]
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+Provenance of source.webp, the master of the README cover.
+
+Date:         2026-12-03
+Aspect ratio: 16:9
+Resolution:   1376 x 768
+Stored as:    WebP, quality 90, converted from the JPEG the image generator returned
+
+Prompt:
+
+A highly detailed copperplate engraving of a high-tech cryptographic subject, wide panoramic 16:9 format. Pure burin line work: contour hatching that follows every form, dense cross-hatching in the shadows, fine stippling in the half-tones, crisp and exact. Black ink lines on pure solid white paper (#FFFFFF), plus exactly ONE spot colour: a warm terracotta clay orange (hex #D97757). The terracotta is used ONLY for the quantum interference laser beam and its impact starburst. Everything else is pure black ink on pure white paper. No gray wash, no other colours, no text, no letters, no numbers, no logos, no people, no religious imagery.
+
+No frame, no border, no rectangular outline, no panel: the drawing is a free vignette that fades out into pure blank white paper (#FFFFFF) toward all four edges, with a generous clean white margin all around.
+
+Subject:
+Running horizontally from left to right sits a precision machined steel rail. On the left side of the rail sits an ornate antique mechanical padlock with exposed clockwork gears and keyhole. High above on the upper left, an intricate engraved cryogenic quantum chandelier (a suspended dilution refrigerator of stacked circular plates, coaxial tubes, and fine wiring rendered in pure black engraving lines) fires a tight bundle of fine parallel terracotta-orange (#D97757) laser lines downward and to the right, slicing cleanly through the classical padlock on the left and cracking it open. Standing upright in the center-right on the same steel rail is a monumental multi-layered crystalline geometric lattice shield (a faceted polyhedral 3D lattice grid etched with fine circuit traces). The terracotta-orange quantum laser beam strikes the front face of the crystalline lattice shield and is stopped dead in a crisp terracotta-orange starburst with a solid filled terracotta core, while fine black radiating engraved lines spread outward like a sunburst and fade out before reaching the white edges. Behind the lattice shield on the far right of the rail, a solid machined vault plate stands completely untouched.
+
+Composition: monumental and dramatic, high contrast, crisp copperplate engraving on pure white background with generous blank white margins on all four sides. Zero text anywhere in the image.
