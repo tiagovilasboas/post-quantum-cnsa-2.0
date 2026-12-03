@@ -1,0 +1,9 @@
+pre-commit:
+  commands:
+    validate-skills:
+      run: python3 sensors/validate_skills.py
+
+pre-push:
+  commands:
+    check:
+      run: make check

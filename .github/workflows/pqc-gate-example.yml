@@ -1,0 +1,44 @@
+name: PQC CNSA 2.0 PR Gate (Example)
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  pqc-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target repository
+        uses: actions/checkout@v4
+
+      - name: Checkout PQC CNSA 2.0 sensors
+        uses: actions/checkout@v4
+        with:
+          repository: tiagovilasboas/post-quantum-cnsa-2.0
+          path: .pqc-harness
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate CycloneDX 1.6 CBOM and SARIF
+        id: scan
+        continue-on-error: true
+        run: |
+          python3 .pqc-harness/sensors/scan.py . --format cbom --out cbom.json
+          python3 .pqc-harness/sensors/scan.py . --format sarif --out results.sarif --fail-on high
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always() && hashFiles('results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: results.sarif
+
+      - name: Enforce PQC Gate
+        if: steps.scan.outcome == 'failure'
+        run: exit 1
