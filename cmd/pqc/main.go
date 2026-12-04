@@ -18,7 +18,7 @@ import (
 	"github.com/tiagovilasboas/post-quantum-cnsa-2.0/internal/validate"
 )
 
-const version = "2.0.0"
+const version = "2.1.0"
 
 func main() {
 	if len(os.Args) < 2 {
@@ -28,6 +28,8 @@ func main() {
 	switch os.Args[1] {
 	case "scan":
 		os.Exit(runScan(os.Args[2:]))
+	case "diff":
+		os.Exit(runDiff(os.Args[2:]))
 	case "probe":
 		os.Exit(runProbe(os.Args[2:]))
 	case "validate":
@@ -142,6 +144,40 @@ func runProbe(args []string) int {
 	return 1
 }
 
+func runDiff(args []string) int {
+	fs := flag.NewFlagSet("diff", flag.ContinueOnError)
+	asJSON := fs.Bool("json", false, "Output JSON")
+	failOnRegression := fs.Bool("fail-on-regression", false, "Exit 1 if new vulnerable occurrences were added")
+
+	pos, err := parseInterspersed(fs, args)
+	if err != nil {
+		return 2
+	}
+	if len(pos) != 2 {
+		fmt.Fprintln(os.Stderr, "Error: diff requires <baseline-cbom.json> <current-cbom.json>")
+		return 2
+	}
+	report, err := cbom.DiffFiles(pos[0], pos[1])
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 2
+	}
+	if *asJSON {
+		data, err := json.MarshalIndent(report, "", "  ")
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			return 2
+		}
+		fmt.Println(string(data))
+	} else {
+		fmt.Print(cbom.FormatDiffText(report))
+	}
+	if *failOnRegression && report.AddedCount > 0 {
+		return 1
+	}
+	return 0
+}
+
 func runValidate(args []string) int {
 	fs := flag.NewFlagSet("validate", flag.ContinueOnError)
 	pos, err := parseInterspersed(fs, args)
@@ -188,6 +224,7 @@ func printUsage() {
 
 Usage:
   pqc scan [--format text|json|cbom|sarif] [--out path] [--fail-on none|low|medium|high|critical] [--include-docs] [target]
+  pqc diff [--json] [--fail-on-regression] <baseline-cbom.json> <current-cbom.json>
   pqc probe [--timeout 10] [--json] <host[:port]>
   pqc validate [repo-root]
   pqc version

@@ -119,15 +119,21 @@ func FormatText(findings []Finding, target string) string {
 
 func collectFiles(root string, includeDocs bool) ([]string, error) {
 	inSelfRepo := isSelfRepoRoot(root)
+	ignore := LoadIgnoreFile(root)
 	var files []string
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return nil
 		}
+		rel, relErr := filepath.Rel(root, path)
+		relSlash := filepath.ToSlash(rel)
 		if d.IsDir() {
-			if path != root && skipDirs[d.Name()] {
+			if path != root && (skipDirs[d.Name()] || (relErr == nil && ignore.Match(relSlash, true))) {
 				return filepath.SkipDir
 			}
+			return nil
+		}
+		if relErr == nil && ignore.Match(relSlash, false) {
 			return nil
 		}
 		if !includeDocs && docExts[strings.ToLower(filepath.Ext(d.Name()))] {

@@ -138,7 +138,7 @@ func BuildCBOM(findings []rules.Finding, targetName string) ([]byte, error) {
 			Timestamp: time.Now().UTC().Format(time.RFC3339),
 			Tools: cbomTools{
 				Components: []cbomToolComponent{
-					{Type: "application", Name: "post-quantum-cnsa-2.0", Version: "2.0.0"},
+					{Type: "application", Name: "post-quantum-cnsa-2.0", Version: "2.1.0"},
 				},
 			},
 			Component: cbomNamedType{Type: "application", Name: targetName},
